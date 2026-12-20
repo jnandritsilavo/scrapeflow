@@ -1,0 +1,21 @@
+# Follow the links of a site and keep the pages that talk about a subject.
+settings:
+  user_agent: "scrapeflow-example/1.0 (+https://github.com/jnandritsilavo/scrapeflow)"
+  delay: 2
+  database: data/topics.db
+
+jobs:
+  - name: quotes_about_life
+    description: Pages of quotes.toscrape.com that mention love or life
+    type: crawl
+    start_urls: [https://quotes.toscrape.com/]
+    keywords: [love, life]
+    match: any            # "all" keeps only the pages that mention every keyword
+    allow: ["/page/", "/tag/"]
+    deny: ["/login"]
+    max_depth: 2
+    max_pages: 40
+    fields:
+      authors: {selector: "small.author", all: true}
+    schedule: "@weekly"
+    outputs: [html, markdown, json]

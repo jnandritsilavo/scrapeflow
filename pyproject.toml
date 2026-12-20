@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrapeflow"
+version = "1.0.0"
+description = "Polite, configurable web scraping with HTML/Markdown reports, SQL exports and a built-in scheduler."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Jean Narivelo Andritsilavo"}]
+requires-python = ">=3.9"
+keywords = ["web scraping", "crawler", "rss", "sql", "scheduler", "robots.txt", "report"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
+dependencies = [
+    "requests>=2.28",
+    "beautifulsoup4>=4.11",
+    "lxml>=4.9",
+    "PyYAML>=6.0",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+scrapeflow = "scrapeflow.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jnandritsilavo/scrapeflow"
+
+[tool.setuptools]
+packages = ["scrapeflow"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

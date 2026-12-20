@@ -1,0 +1,28 @@
+# Book prices from books.toscrape.com, a site made for scraping practice.
+# Try: scrapeflow preview examples/books.yml --job books
+settings:
+  user_agent: "scrapeflow-example/1.0 (+https://github.com/jnandritsilavo/scrapeflow)"
+  delay: 2
+  database: data/books.db
+  output_dir: output
+
+jobs:
+  - name: books
+    description: Travel books, price and stock, checked every morning
+    type: list
+    start_urls:
+      - https://books.toscrape.com/catalogue/category/books/travel_2/index.html
+      - https://books.toscrape.com/catalogue/category/books/mystery_3/index.html
+    item: article.product_pod
+    fields:
+      title: {selector: "h3 a", attr: title, required: true}
+      price: {selector: "p.price_color", type: price}
+      in_stock: {selector: "p.instock.availability", type: bool}
+      rating: {selector: "p.star-rating", attr: class, regex: "star-rating (\\w+)"}
+      url: {selector: "h3 a", attr: href, type: url}
+    key: url
+    next_page: li.next a
+    max_pages: 10
+    schedule: "0 7 * * *"
+    outputs: [html, csv, sql, sqlite]
+    sql_dialect: postgresql

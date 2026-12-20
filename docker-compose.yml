@@ -1,0 +1,8 @@
+services:
+  scrapeflow:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - ./:/data          # scrapeflow.yml, data/ and output/ live here
+    # Schedules use UTC inside the container unless the project sets settings.timezone
+    # (for example Indian/Antananarivo).

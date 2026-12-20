@@ -1,0 +1,17 @@
+# Keep the news items that mention your subjects, from RSS or Atom feeds.
+# A plain web page works too when it advertises its feed in a <link rel="alternate"> tag.
+settings:
+  user_agent: "scrapeflow-example/1.0 (+https://github.com/jnandritsilavo/scrapeflow)"
+  delay: 2
+  database: data/news.db
+  timezone: Indian/Antananarivo
+
+jobs:
+  - name: tech_news
+    type: feed
+    start_urls:
+      - https://hnrss.org/frontpage
+      # - https://example.com/news   (a page that links to its feed)
+    keywords: [python, postgresql, sqlite, "web scraping"]
+    schedule: "*/30 7-22 * * *"   # every 30 minutes from 07:00 to 22:59
+    outputs: [html, sqlite]

@@ -1,0 +1,20 @@
+# Product pages of any shop that publishes schema.org data (most do):
+# name, SKU, brand, price, currency, availability and rating are read without writing selectors.
+# Replace the start URL with a category page of the shop you want to follow,
+# and check its robots.txt and terms of use first: scrapeflow robots <url>
+settings:
+  user_agent: "scrapeflow-example/1.0 (+https://github.com/jnandritsilavo/scrapeflow)"
+  delay: 3
+  database: data/shop.db
+
+jobs:
+  - name: shop_prices
+    type: crawl
+    start_urls: [https://shop.example.com/category/laptops]
+    products_only: true
+    allow: ["/product/", "/category/laptops"]
+    max_depth: 2
+    max_pages: 200
+    schedule: "30 6 * * mon-fri"
+    outputs: [html, csv, sql]
+    sql_dialect: mysql

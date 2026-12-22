@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+- New `scrapeflow web` command: a web app to create, test and run jobs, browse and search the records, see the changes
+  between runs, open and download the reports and exports, start the built-in scheduler and change the settings,
+  in English or French. It only uses the Python standard library and listens on this computer by default
+  (other addresses need an access token).
+- Project files may have no jobs yet (the web app starts from an empty or a sample project).
+- Docker Compose: an optional `web` service.
+
 ## 1.0.0 - 2026-12-20
 
 First release.

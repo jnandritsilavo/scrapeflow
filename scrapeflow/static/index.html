@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>scrapeflow</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icon.svg" alt="" width="28" height="28"><span>scrapeflow</span></a>
+    <nav>
+      <a href="#/" data-nav="home" data-i18n="nav.home">Dashboard</a>
+      <a href="#/new" data-nav="new" data-i18n="nav.new">New job</a>
+      <a href="#/settings" data-nav="settings" data-i18n="nav.settings">Settings</a>
+    </nav>
+    <button type="button" id="lang" class="ghost small" aria-label="Language">FR</button>
+  </header>
+  <main id="app" tabindex="-1">
+    <p class="muted" data-i18n="loading">Loading…</p>
+  </main>
+  <footer class="footer"><span id="project-path"></span><span id="version"></span></footer>
+  <div id="toasts" aria-live="polite"></div>
+  <noscript>scrapeflow needs JavaScript in this page.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>

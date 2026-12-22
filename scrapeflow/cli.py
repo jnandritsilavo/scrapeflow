@@ -188,6 +188,42 @@ def cmd_robots(args) -> int:
     return EXIT_OK if ok else EXIT_JOB_ERRORS
 
 
+def cmd_web(args) -> int:
+    from .web import make_server  # only loaded for this command
+
+    project_path = Path(args.project)
+    try:
+        server, app, url = make_server(project_path, host=args.host, port=args.port, token=args.token)
+    except OSError as exc:
+        print(f"error: cannot listen on {args.host}:{args.port} ({exc}); try another --port", file=sys.stderr)
+        return EXIT_USAGE
+    if args.schedule:
+        try:
+            app.scheduler.start()
+        except Exception as exc:  # no schedule, or another scheduler already runs
+            print(f"warning: scheduler not started: {getattr(exc, 'message', exc)}", file=sys.stderr)
+    print(f"scrapeflow web app for {project_path.resolve()}")
+    print(f"Open {url}")
+    if app.token and args.host not in ("127.0.0.1", "localhost", "::1"):
+        print("Anyone who can reach this address and knows the token can run jobs: keep the token private.")
+    print("Press Ctrl+C to stop.")
+    if not args.no_browser:
+        try:
+            import webbrowser
+
+            webbrowser.open(url)
+        except Exception:
+            pass
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        app.close()
+    return EXIT_OK
+
+
 # -- parser ------------------------------------------------------------------------------
 
 
@@ -251,6 +287,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("url")
     p.add_argument("--user-agent", default=f"scrapeflow/{__version__}")
     p.set_defaults(func=cmd_robots)
+
+    p = sub.add_parser("web", parents=[common], help="open the web app to manage jobs and results in a browser")
+    p.add_argument("project", nargs="?", default="scrapeflow.yml", help="project file (created with sample jobs if missing)")
+    p.add_argument("--host", default="127.0.0.1", help="address to listen on (default 127.0.0.1: this computer only)")
+    p.add_argument("--port", type=int, default=8750, help="port (default 8750)")
+    p.add_argument("--token", help="access token; one is made up when --host is not this computer")
+    p.add_argument("--no-browser", action="store_true", help="do not open a browser")
+    p.add_argument("--schedule", action="store_true", help="also start the built-in scheduler")
+    p.set_defaults(func=cmd_web)
     return parser
 
 

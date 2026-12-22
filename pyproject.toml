@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scrapeflow"
-version = "1.0.0"
-description = "Polite, configurable web scraping with HTML/Markdown reports, SQL exports and a built-in scheduler."
+version = "1.1.0"
+description = "Polite, configurable web scraping with a web app, HTML/Markdown reports, SQL exports and a built-in scheduler."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Jean Narivelo Andritsilavo"}]
@@ -16,6 +16,7 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Environment :: Console",
+    "Environment :: Web Environment",
     "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
 ]
 dependencies = [
@@ -37,6 +38,9 @@ Homepage = "https://github.com/jnandritsilavo/scrapeflow"
 
 [tool.setuptools]
 packages = ["scrapeflow"]
+
+[tool.setuptools.package-data]
+scrapeflow = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

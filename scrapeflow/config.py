@@ -156,7 +156,8 @@ SETTINGS_KEYS = {
 }
 
 
-def parse_project(data: Any, path: Optional[Path] = None) -> Project:
+def parse_project(data: Any, path: Optional[Path] = None, allow_empty: bool = False) -> Project:
+    """Check a project read from YAML or JSON. ``allow_empty`` accepts a file without jobs (used by the web app)."""
     from .schedule import CronExpression  # local import: avoids a cycle
 
     if not isinstance(data, dict):
@@ -188,7 +189,7 @@ def parse_project(data: Any, path: Optional[Path] = None) -> Project:
             raise ConfigError(f"settings.timezone: unknown time zone {settings.timezone!r}") from exc
 
     raw_jobs = _as_list(data.get("jobs"), "jobs")
-    if not raw_jobs:
+    if not raw_jobs and not allow_empty:
         raise ConfigError("the project file has no jobs")
     jobs: List[Job] = []
     seen = set()
@@ -281,7 +282,7 @@ def parse_project(data: Any, path: Optional[Path] = None) -> Project:
     return Project(settings=settings, jobs=jobs, path=path)
 
 
-def load_project(path: str | os.PathLike) -> Project:
+def load_project(path: str | os.PathLike, allow_empty: bool = False) -> Project:
     p = Path(path)
     try:
         text = p.read_text(encoding="utf-8")
@@ -294,7 +295,7 @@ def load_project(path: str | os.PathLike) -> Project:
             data = yaml.safe_load(text)
     except (yaml.YAMLError, json.JSONDecodeError) as exc:
         raise ConfigError(f"{p} is not valid {'JSON' if p.suffix.lower() == '.json' else 'YAML'}: {exc}") from exc
-    return parse_project(data, p.resolve())
+    return parse_project(data, p.resolve(), allow_empty=allow_empty)
 
 
 SAMPLE_PROJECT = """\

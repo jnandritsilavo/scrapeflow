@@ -36,6 +36,7 @@ jobs:
           scrapeflow init demo.yml
           scrapeflow validate demo.yml
           scrapeflow schedule demo.yml --list
+          scrapeflow web --help
 
   docker:
     runs-on: ubuntu-latest

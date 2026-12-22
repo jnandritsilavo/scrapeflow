@@ -6,3 +6,17 @@ services:
       - ./:/data          # scrapeflow.yml, data/ and output/ live here
     # Schedules use UTC inside the container unless the project sets settings.timezone
     # (for example Indian/Antananarivo).
+
+  # The web app: docker compose --profile web up -d web
+  # Inside the container it listens on every address, so it asks for a token: the full address is in
+  # "docker compose logs web". The port is only published on this computer. Do not run it together with the
+  # "scrapeflow" service above: only one scheduler can run per project (use the page's scheduler instead).
+  web:
+    build: .
+    profiles: [web]
+    restart: unless-stopped
+    command: ["web", "/data/scrapeflow.yml", "--host", "0.0.0.0", "--no-browser"]
+    ports:
+      - "127.0.0.1:8750:8750"
+    volumes:
+      - ./:/data

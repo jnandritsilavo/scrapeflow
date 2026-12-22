@@ -35,6 +35,9 @@ books: ok - 31 item(s), 2 new, 3 changed, 5 page(s), 0 error(s)
   JSON, SQL scripts with `CREATE TABLE` and upserts for SQLite, PostgreSQL and MySQL, and a stand-alone SQLite file.
 - **Scheduling**: cron expressions per job, a built-in scheduler that never runs two copies at once, and ready-made
   setups for cron, systemd, Windows Task Scheduler and Docker.
+- **A web app** (`scrapeflow web`): create and edit jobs with a form, test the selectors on a live page, run jobs,
+  browse and search the records, see what changed, open the reports and download the files, and start the scheduler,
+  all from the browser, in English or French. It needs nothing more than scrapeflow itself.
 - **A good citizen by design** (see [below](#being-a-good-citizen)): robots.txt is always obeyed, requests to a site
   are spaced, `429 Too Many Requests` slows the tool down, and the user agent says who you are.
 
@@ -66,8 +69,54 @@ scrapeflow run scrapeflow.yml           # run every job now and write the output
 scrapeflow schedule scrapeflow.yml      # keep running, each job at its scheduled time
 ```
 
+Prefer a browser? `scrapeflow web` does all of this from a page; see [The web app](#the-web-app).
+
 Reports and exports go to `output/<job>/`: one file per run (`books-20261220-070002.html`) plus a copy named
 `books-latest.html` that always shows the last run. Paths in the project file are relative to the file itself.
+
+## The web app
+
+```bash
+scrapeflow web                     # uses scrapeflow.yml, created with three sample jobs if it does not exist
+scrapeflow web project.yml --schedule
+```
+
+The command starts a small web server on your computer and opens `http://127.0.0.1:8750/` in your browser.
+From there you can:
+
+- **Create and edit jobs with a form**: the kind of job, the start addresses, the record and "next page" selectors,
+  the fields (selector, attribute, type, regex...), keywords, the schedule (every hour, every day at a given time,
+  weekdays, once a week, or any cron expression, with the next three runs shown) and the output files.
+  Three examples (products on a listing, pages about a subject, news feeds) give a starting point.
+- **Test a job on its first page** before saving it: the records it finds, and the warnings (for example a selector
+  that matches nothing). Nothing is stored.
+- **Run a job** and follow its log live; the dashboard shows each job's last run, schedule and next run.
+- **Browse the results**: search the records of the last run or every record ever seen, see the new and changed
+  records (old and new value side by side), the history of runs, and the report and export files, to open or download.
+  Any format can be rebuilt from the last run in one click.
+- **Start and stop the built-in scheduler**. It runs while `scrapeflow web` runs, and only one scheduler can run per
+  project, whether it was started here or with `scrapeflow schedule`.
+- **Change the settings** and check whether a site's robots.txt lets you collect a page.
+
+The page is in English or French (it follows your browser; the button at the top switches).
+
+Every change is checked before it is written to the project file, so the command line keeps working with the same
+file. The web app rewrites the file without its comments; the first save of a session keeps the previous version as
+`project.yml.bak`.
+
+| Option | Meaning |
+|---|---|
+| `--port 8750` | Port to listen on. |
+| `--host 127.0.0.1` | Address to listen on. The default only accepts this computer. |
+| `--token TOKEN` | Access token. With any `--host` other than this computer, a token is required and one is made up if you give none; the address printed at start-up contains it. |
+| `--schedule` | Start the built-in scheduler at once. |
+| `--no-browser` | Do not open a browser. |
+
+**Security.** Anyone who can open the page can make your computer download web pages and write files in the project
+folder, so keep the default `--host`. To use it from another device, prefer an SSH tunnel
+(`ssh -L 8750:127.0.0.1:8750 you@server`); if you do use `--host 0.0.0.0`, keep the token private and use it only on a
+network you trust, because the page is served over plain HTTP. The page refuses requests from other web sites, checks
+the `Host` header against DNS rebinding, and shows the content of scraped pages as text only.
 
 ## The project file
 
@@ -105,7 +154,7 @@ More complete examples are in [`examples/`](examples): book prices, pages about 
 
 | Option | Default | Meaning |
 |---|---|---|
-| `user_agent` | `scrapeflow/1.0.0 (+https://github.com/jnandritsilavo/scrapeflow)` | Sent with every request. Put a way to contact you in it. Its first word is the name robots.txt rules are matched against. |
+| `user_agent` | `scrapeflow/1.1.0 (+https://github.com/jnandritsilavo/scrapeflow)` | Sent with every request. Put a way to contact you in it. Its first word is the name robots.txt rules are matched against. |
 | `delay` | `1` | Minimum seconds between two requests to the same site. At least `0.5`. A larger `Crawl-delay` or `Request-rate` in robots.txt wins. |
 | `timeout` | `20` | Seconds to wait for a server. |
 | `retries` | `3` | Extra attempts after a network error, a `429` or a `5xx` answer. |
@@ -248,6 +297,7 @@ Paste the lines into `crontab -e`.
 
 ```bash
 docker compose up -d        # runs "scrapeflow schedule /data/scrapeflow.yml" with this folder mounted on /data
+docker compose --profile web up -d web   # the web app on http://127.0.0.1:8750/ (the address with the token is in "docker compose logs web")
 docker compose run --rm scrapeflow run /data/scrapeflow.yml --job books
 ```
 
@@ -319,6 +369,7 @@ WHERE job = 'books'
 | `scrapeflow report PROJECT --job NAME [--format FMT] [--output FILE]` | Rebuild a report or export from the last run. |
 | `scrapeflow history PROJECT [--job NAME] [--limit N]` | List past runs. |
 | `scrapeflow robots URL [--user-agent UA]` | Check whether robots.txt allows a URL and the delay it asks for. |
+| `scrapeflow web [PROJECT] [--host H] [--port N] [--token T] [--schedule] [--no-browser]` | Manage jobs and results in a browser. |
 
 Add `-v` for a detailed log or `-q` for warnings only. Exit codes: `0` success, `1` a job had errors (or a URL is
 not allowed), `2` invalid project file or arguments.
